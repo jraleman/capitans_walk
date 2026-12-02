@@ -69,6 +69,11 @@ static func material() -> StandardMaterial3D:
 	return result
 
 
+## Only the cast uses ink; the park retains its matte finish.
+static func figure_material() -> Material:
+	return preload("res://scripts/miniature_detail.gd").ink()
+
+
 func _append(primitive: Mesh, transform: Transform3D, color: Color) -> void:
 	var arrays := primitive.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

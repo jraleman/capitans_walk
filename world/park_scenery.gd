@@ -74,7 +74,8 @@ func _init(route: Route, surface: Material) -> void:
 		furniture.cylinder(at + Vector3(0, 2.63, 0), 0.23, 0.17, DARK, 4, 0.05)
 	for x in [25, 50, 100, 150]:
 		_sign(furniture, Vector3(-1.6, _height(x), -float(x)), "%d m" % x, 0.8, 0.42)
-	_sign(furniture, Vector3(-1.7, _height(3.0), -3.0), "PARK WALK\n200 m", 1.05, 0.9)
+	_sign(furniture, Vector3(-1.7, _height(3.0), -3.0), "PARK WALK\n200 m", 1.32, 0.9)
+	_bandstand(furniture, Vector3(4.15, _height(10.5), -10.5))
 	var finish_y := _height(PathWalk.FINISH_DISTANCE)
 	for side: float in [-1.0, 1.0]:
 		furniture.box(Vector3(side * 1.4, finish_y + 1.4, -PathWalk.FINISH_DISTANCE),
@@ -96,6 +97,12 @@ func _tree(builder: Meshes, at: Vector3, scale_value: float, variant: int) -> vo
 	builder.cylinder(at + Vector3(0, 1.0, 0) * scale_value,
 		0.15 * scale_value, 2.0 * scale_value, WOOD, 8, 0.6)
 	var colors: Array[Color] = [Color("4c895d"), Color("69974d"), Color("95ad5b")]
+	if variant == 1:
+		for tier in 3:
+			var radius := (1.20 - tier * 0.28) * scale_value
+			builder.cylinder(at + Vector3.UP * (1.84 + tier * 0.69) * scale_value,
+				radius, 1.75 * scale_value, colors[0].lightened(tier * 0.065), 8, 0.035)
+		return
 	builder.ellipsoid(at + Vector3(0, 2.65, 0) * scale_value,
 		Vector3(2.1, 2.4, 2.0) * scale_value, colors[variant], 10)
 	builder.ellipsoid(at + Vector3(-0.5, 2.1, 0.15) * scale_value,
@@ -113,10 +120,33 @@ func _bench(builder: Meshes, at: Vector3) -> void:
 			Vector3(1.35, 0.13, 0.07), WOOD.lightened(0.12))
 
 
+func _bandstand(builder: Meshes, at: Vector3) -> void:
+	var roof := Color("4f8880")
+	builder.cylinder(at + Vector3.UP * 0.12, 1.65, 0.26, DARK, 8)
+	builder.cylinder(at + Vector3.UP * 0.29, 1.52, 0.14, CREAM, 8)
+	for index in 8:
+		var angle := (index + 0.5) * TAU / 8.0
+		var next := angle + TAU / 8.0
+		var foot := at + Vector3(cos(angle), 0, sin(angle)) * 1.34
+		var neighbour := at + Vector3(cos(next), 0, sin(next)) * 1.34
+		builder.cylinder(foot + Vector3.UP * 1.37, 0.07, 2.16, CREAM, 8)
+		builder.beam(foot + Vector3.UP * 1.99, neighbour + Vector3.UP * 2.45, 0.065, roof)
+	builder.cylinder(at + Vector3.UP * 2.42, 1.86, 0.16, DARK, 8)
+	builder.cylinder(at + Vector3.UP * 2.87, 1.88, 0.82, roof, 8, 0.12)
+	builder.ellipsoid(at + Vector3.UP * 3.36, Vector3.ONE * 0.24, Color("deab64"), 8)
+
+
 func _sign(builder: Meshes, at: Vector3, text: String, width: float, height: float) -> void:
-	builder.box(at + Vector3(0, 0.65, 0), Vector3(0.09, 1.3, 0.09), WOOD)
-	builder.box(at + Vector3(0, 1.2, 0), Vector3(width, height, 0.10), CREAM)
-	_label(text, at + Vector3(0, 1.2, 0.06), 0.0035)
+	for side: float in [-1, 1]:
+		var x := side * (width * 0.5 + 0.065)
+		builder.box(at + Vector3(x, 0.66, 0), Vector3(0.12, 1.32, 0.13), DARK)
+		builder.box(at + Vector3(x, 0.31, 0), Vector3(0.132, 0.13, 0.142), Color("c29c63"))
+	var top := 1.22 + height * 0.5
+	builder.box(at + Vector3(0, 1.2, -0.035), Vector3(width + 0.30, height + 0.14, 0.13), DARK)
+	builder.box(at + Vector3(0, 1.2, 0.025), Vector3(width, height, 0.06), CREAM)
+	builder.box(at + Vector3(0, top + 0.04, 0.02), Vector3(width + 0.42, 0.095, 0.30),
+		Color("bd784d"))
+	_label(text, at + Vector3(0, 1.2, 0.071), 0.003)
 
 
 func _label(text: String, at: Vector3, pixel_scale: float) -> void:

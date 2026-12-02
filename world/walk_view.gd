@@ -23,6 +23,7 @@ var _frame := Frame.new()
 var _world := Node3D.new()
 var _park: Park
 var _material := Meshes.material()
+var _figure_material := Meshes.figure_material()
 var _rope := MeshInstance3D.new()
 var _hand := MeshInstance3D.new()
 var _sleeve := MeshInstance3D.new()
@@ -59,7 +60,7 @@ func _ready() -> void:
 	world_camera.rotation_degrees.x = -14.0
 	_world.add_child(world_camera)
 	_build_light()
-	dog_rig = DogRig.new(_material)
+	dog_rig = DogRig.new(_figure_material)
 	dog_rig.name = "Capitan"
 	_world.add_child(dog_rig)
 	_rope.name = "ActualLeash"
@@ -67,11 +68,16 @@ func _ready() -> void:
 	_world.add_child(_rope)
 	var hand := Meshes.new()
 	hand.ellipsoid(Vector3.ZERO, Vector3(0.105, 0.12, 0.12), Color("c38a65"))
+	for finger in 3:
+		hand.ellipsoid(Vector3(-0.024, 0.04 - finger * 0.031, -0.035),
+			Vector3(0.08, 0.039, 0.07), Color("d39b74"), 8)
+	hand.ellipsoid(Vector3(-0.052, 0.022, 0.01), Vector3(0.05, 0.085, 0.055), Color("c38a65"))
 	_hand.mesh = hand.finish()
-	_hand.material_override = _material
+	_hand.material_override = _figure_material
 	_world.add_child(_hand)
 	var sleeve := Meshes.new()
 	sleeve.box(Vector3.ZERO, Vector3(0.11, 1.0, 0.11), Color("345865"))
+	sleeve.cylinder(Vector3(0, 0.44, 0), 0.084, 0.085, Color("59808a"), 10)
 	_sleeve.mesh = sleeve.finish()
 	_sleeve.material_override = _material
 	_world.add_child(_sleeve)
@@ -255,25 +261,46 @@ func _build_interest() -> void:
 			for side: float in [-1.0, 1.0]:
 				builder.cylinder(Vector3(side * 0.07, 0.48, -0.12), 0.045, 0.13,
 					Color("ad663d"), 6, 0.0)
+				builder.ellipsoid(Vector3(side * 0.067, 0.375, -0.191),
+					Vector3.ONE * 0.068, DogRig.COAT, 8)
+				builder.ellipsoid(Vector3(side * 0.078, 0.375, -0.209),
+					Vector3.ONE * 0.046, DogRig.INK, 8)
+				builder.ellipsoid(Vector3(side * 0.083, 0.10, 0.04),
+					Vector3(0.10, 0.19, 0.20), DogRig.TAN, 8)
+			builder.ellipsoid(Vector3(0, 0.30, -0.209), Vector3(0.12, 0.08, 0.10), DogRig.COAT)
+			builder.ellipsoid(Vector3(0, 0.32, -0.26), Vector3.ONE * 0.042, DogRig.INK, 8)
 		elif kind == 1:
 			for bird in 3:
 				var at := Vector3((bird - 1) * 0.28, 0.28 + bird * 0.08, (bird % 2) * 0.25)
 				builder.ellipsoid(at, Vector3(0.19, 0.18, 0.28), Color("879f9f"))
 				builder.ellipsoid(at + Vector3(0, 0.12, -0.10),
 					Vector3(0.13, 0.13, 0.14), Color("456773"))
-				builder.box(at, Vector3(0.48, 0.035, 0.14), Color("abc1bd"))
+				builder.cylinder(at + Vector3(0, 0.11, -0.19), 0.03, 0.09,
+					Color("dda15a"), 6, 0.1, Vector3(-PI / 2, 0, 0))
+				for side: float in [-1.0, 1.0]:
+					builder.ellipsoid(at + Vector3(side * 0.14, 0.025, 0.015),
+						Vector3(0.24, 0.07, 0.18), Color("abc1bd"), 8)
+					builder.ellipsoid(at + Vector3(side * 0.048, 0.14, -0.139),
+						Vector3.ONE * 0.029, DogRig.INK, 6)
 		else:
 			builder.ellipsoid(Vector3(0, 0.34, 0), Vector3(0.30, 0.30, 0.50), Color("b98552"))
 			builder.ellipsoid(Vector3(0, 0.49, -0.25), Vector3(0.29, 0.29, 0.27), Color("ba8b60"))
+			builder.ellipsoid(Vector3(0, 0.45, -0.37), Vector3(0.18, 0.13, 0.17), DogRig.COAT)
+			builder.ellipsoid(Vector3(0, 0.47, -0.45), Vector3(0.08, 0.06, 0.04), DogRig.INK)
+			builder.beam(Vector3(0, 0.38, 0.19), Vector3(0, 0.53, 0.33), 0.075, DogRig.TAN)
 			for side: float in [-1.0, 1.0]:
+				builder.ellipsoid(Vector3(side * 0.082, 0.53, -0.355),
+					Vector3.ONE * 0.046, DogRig.INK, 8)
 				builder.ellipsoid(Vector3(side * 0.16, 0.45, -0.22),
 					Vector3(0.11, 0.25, 0.15), Color("704b35"))
 				for end: float in [-1.0, 1.0]:
-					builder.box(Vector3(side * 0.10, 0.13, end * 0.16),
-						Vector3(0.08, 0.24, 0.10), Color("d5ac7a"))
+					builder.ellipsoid(Vector3(side * 0.10, 0.15, end * 0.16),
+						Vector3(0.10, 0.29, 0.13), Color("d5ac7a"))
+					builder.ellipsoid(Vector3(side * 0.10, 0.045, end * 0.16 - 0.025),
+						Vector3(0.106, 0.081, 0.148), DogRig.COAT, 8)
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = builder.finish()
-		mesh.material_override = _material
+		mesh.material_override = _figure_material
 		_interest.add_child(mesh)
 		_interest_shapes.append(mesh)
 	_interest_label.position.y = 1.0
